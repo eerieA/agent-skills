@@ -31,6 +31,7 @@ Skills usable via the `Skill` tool or a `/slash-command`, grouped by domain (`sw
 | Skill | What it does |
 |---|---|
 | `swe/code-smell-audit` | Code-smell audit and refactor - scans for silent fallbacks, dead code, missing guards, and other reliability anti-patterns, then fixes what you approve. Invoke with `/code-smell-audit`. |
+| `swe/debugging-discipline` | Language- and framework-agnostic debugging discipline - the four stages of working a defect: discover (reproduce, narrow, trace to origin), verify (control the symptom in both directions before any fix), fix (choose the repair's altitude; is this one bug or one instance of a class), document (what the diff can't say). Modules for intermittent/flaky bugs and for when the validator, sanitizer, or harness reporting the bug is itself the bug. |
 | `swe/cicd-pipeline` | Platform-agnostic CI/CD deployment pipeline design and review - stage flow, approval and metric gates, choosing a rollout strategy (rolling/blue-green/canary/feature-flag), safe rollback with backward-compatible migrations, health checks that don't lie, and build-once-promote-the-same-artifact. Applies to any runner and any target; ends with a design-review checklist. |
 | `swe/docs-prose-compaction` | Compact documentation and code prose - comments, engineering docs, runbooks, commit messages, PR descriptions - by cutting what a competent reader recovers for free. Classifies each sentence as fact / derivable / narration / stamp / flourish and cuts the last four. Judged against reader cost, not a word budget: a long comment carrying a gotcha is correct at any length. Reference prose only, not fiction. Invoke with `/docs-prose-compaction`. |
 | `swe/gql-frontend-arch` | Architecture guidance for a frontend web app on a GraphQL backend - module boundaries, state/data-fetching, where logic lives, the API seam, tables, forms, and testing strategy. |
@@ -39,6 +40,8 @@ Skills usable via the `Skill` tool or a `/slash-command`, grouped by domain (`sw
 | `swe/testing-discipline` | Language- and framework-agnostic testing discipline - test-first / prove-it-with-a-failing-test workflow, what makes a test good, how to size a suite (unit/integration/e2e), and fuzz/property testing for combinatorial systems with reproducible seeds. |
 
 > `swe/safe-refactor` is recommended to be used together with `swe/code-smell-audit` (to find what to change) and `swe/testing-discipline` (for the tests the safety loop leans on), but it works standalone and requires neither.
+
+> `swe/debugging-discipline` works a defect that already exists; `swe/code-smell-audit` finds the ones that haven't happened yet. They meet at the fix - a verified cause is often an audit pattern that fired. It hands off to `swe/testing-discipline` for the reproduction test and `swe/safe-refactor` when the fix needs structural work first, but requires none of them.
 
 > `swe/docs-prose-compaction` and `writing/ai-tell-audit` split by *what's wrong with the sentence*: compaction cuts prose carrying nothing new; the tell audit fixes prose that carries its information but reads as machine-written. Reach for compaction when a doc is bloated, the tell audit when it sounds wrong.
 
