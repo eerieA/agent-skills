@@ -252,6 +252,43 @@ table from the enum (codegen/build step), read the key from the single constant,
 startup assertion that the copies agree, so drift fails loudly instead of silently. Don't
 add a heavy abstraction for a single pair — a check that they match may be enough.
 
+#### Across a boundary, where nothing can check
+
+The examples above live in one language, so at least a compile-time or startup assertion can
+catch drift. The harder case is when the two copies sit on opposite sides of a boundary that
+shares no symbols — CPU and GPU, client and server, app code and DB schema, host and wasm,
+migration and ORM model. Neither side can see the other's declarations, so there is no
+assertion to add: the *only* mechanisms are a shared header included by both, or a generated
+file with one authoring source. Treat a hand-written literal that must match a value on the
+other side of such a boundary as higher severity than an in-language duplicate — the usual
+safety net is unavailable, and the failure is silently reading the wrong slot rather than
+erroring.
+
+A common shape is a **positional index into an externally-defined slot** — a raw integer or
+offset that is correct only by convention:
+
+```hlsl
+Texture2D<float4> albedo_texture   = ResourceDescriptorHeap[64];
+Texture2D<float4> normal_texture   = ResourceDescriptorHeap[65];
+Texture2D<float>  ao_texture       = ResourceDescriptorHeap[69];   // matches CPU-side binding by convention only
+```
+
+Insert a texture on the CPU side and every number below it means something else — with no
+error, just wrong pixels. The same shape appears as `row[7]`, `match.group(2)`,
+`sys.argv[3]`, tuple-index unpacking, fixed byte offsets into a packed struct, and column
+indices into a query result.
+
+Note that the ergonomic API is often the unsafe one: `ResourceDescriptorHeap[64]` is the
+shortest thing to write, so raw indices are the path of least resistance and accumulate
+fastest in new or unfamiliar code. A cluster of bare literals indexing the same external
+registry is the tell.
+
+**Fix pattern:** name the slots once on the authoring side — an enum or constant block in a
+shared header, or a generated binding table — and index with the name on both sides. Where
+neither side can include a shared file, generate both from one source. If the count or
+layout is what must agree, assert it where the boundary is crossed (a startup check that the
+binding table length matches) so drift fails loudly on the first run rather than silently.
+
 **Before collapsing the copies, diff them — the drift may have already happened.** This
 smell is *reported* as "these should agree", but by the time it is found they often already
 disagree, and the fix silently picks a winner. Enumerate every copy and compare the actual
