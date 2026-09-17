@@ -240,6 +240,33 @@ Compliment once, briefly, then get to the point. Also cut the pre-softened frami
 the criticism (*one of which we think is a genuine gap* → *There might be one gap*) -
 hedging a concern twice reads as fear of raising it.
 
+### C3b. Addressing a reader the document has no reason to address - Medium
+Second person used as the default grammatical subject in reference prose, and the
+inline-header form `**For you:**` / `**What this means for you:**` introducing a
+consequence. Distinct from C3: there is no servility and no chatbot residue, so the
+sycophancy list does not catch it. The tell is that the document keeps turning to face
+someone, in a genre where nobody is being spoken to.
+
+Reference prose has a subject already - the system. Naming a reader instead is the
+model's reflex toward the chat register it was trained in, and it survives into docs
+that will be read by people the writer never pictured.
+
+- Before: *Six behaviours that change how portal-side symptoms map to API-side causes -
+  things you would otherwise have to infer from our source.*
+- After: *...what one would otherwise have to infer from portal source.*
+- Before: *`**For you:**` a p99 latency spike is a user-visible failure.*
+- After: *`**Net effect:**` a p99 latency spike is a user-visible failure.*
+
+Two fixes, in order of preference: **recast to the system as subject** (usually shorter),
+or **swap the addressing label for a non-addressing attention marker** - *Net effect*,
+*Key point*, *Worth noting*, *Consequence*. Keep the label's function; drop the person.
+
+**Keep second person where the genre is instructional.** A runbook step, a README
+quickstart, and a tutorial all address an operator who is doing something right now, and
+*"you"* is correct there. The tell is second person in a document that **describes** rather
+than **instructs** - a behaviour note, a convention, an architecture doc, a postmortem.
+Test: is the reader being asked to perform an action in the next minute? No → recast.
+
 ### C4. Conversational fake-candor openers - Medium
 A theatrical pause-and-reveal before an ordinary claim.
 

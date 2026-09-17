@@ -136,6 +136,19 @@ actionable. "38% more concise" is not, and invites cutting to hit a number.
   frontmatter. Compaction operates on prose between these.
 - **A pointer is not a summary.** `see X` replacing a fact is a loss unless X genuinely
   holds it. Verify the target says what you are claiming it says before pointing there.
+- **Re-check every internal address after a structural cut.** Merging sections, deleting
+  one, converting prose to a table, or reordering rows silently invalidates anything that
+  addressed the old arrangement: section numbers, "the table above", "as noted in §2",
+  ordinal references ("the third case"), and any other document citing this one's
+  numbering. Structural moves are the only compaction that can leave the text *wrong*
+  rather than merely longer than necessary, and the breakage is invisible in the diff
+  because both sides read fine.
+
+  After any structural cut, grep the document for `§`, "above", "below", "the first",
+  "the latter", and the section numbers themselves; then grep the repo for the
+  document's own filename to find inbound citations. Fix or renumber before moving on.
+  A number that is an *address* — one another document cites, or a ticket quotes — is not
+  free to change; when it must, the grep is what tells you who to update.
 
 ## The standard bloat patterns
 

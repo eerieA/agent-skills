@@ -226,6 +226,32 @@ clause, not the sentence — **does this sub-clause change what the reader does?
 Watch the interaction with **load-bearing precision**: `name__ie` being exact-not-contains
 decides whether the check is sound, so it survives. The GRT case decides nothing.
 
+### Label restatement in a table cell
+
+A table's row label, mnemonic, or heading is paraphrased back in the cell beside it. The
+structural sibling of the *restated preamble*, and easy to miss because each cell reads
+fine alone — the duplication is only visible across the row.
+
+```
+| Mnemonic              | Behaviour                                              |
+BEFORE
+| Stock TanStack Query  | The cache is TanStack Query's, near-stock               |
+AFTER
+| Stock TanStack Query  | Cache is keyed per `queryKey`, shared by observers; a   |
+|                       | mount reduces waiting, not requests                    |
+```
+
+A column exists to add an axis. When its cell restates the label, the row has one column
+of content and one of decoration — and the widest column in the table is carrying the
+least. The fix is rarely deletion (the grid needs the cell): it is **finding the axis the
+column was supposed to supply** and filling it.
+
+Recognizer: read the row left to right and ask what the second cell told you that the
+first did not. Nothing → the column is unfilled, not merely verbose.
+
+Same move applies to a heading followed by a sentence rephrasing the heading, where the
+sentence cannot simply be deleted because the section needs an opening.
+
 ### Instance state duplicated from a ledger
 
 Specific dev-environment inventory (names, ids, which pod) inside a code comment, when a
