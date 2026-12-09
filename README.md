@@ -7,13 +7,14 @@ Personal collection of reusable [Claude Code](https://claude.com/claude-code) as
 - [agent-skills](#agent-skills)
     - [Contents](#contents)
         - [`CLAUDE.starter.*.md`](#claudestartermd)
-        - [`skills/`](#skills)
+        - [`plugins/`](#plugins)
             - [Software](#software)
             - [UI/UX](#uiux)
             - [Writing](#writing)
     - [Usage](#usage)
-        - [Skills as plugins (migration in progress)](#skills-as-plugins-migration-in-progress)
-        - [Copying by hand (starters, and skills not yet migrated)](#copying-by-hand-starters-and-skills-not-yet-migrated)
+        - [Installing skills](#installing-skills)
+        - [Authoring](#authoring)
+        - [`CLAUDE.md` starters](#claudemd-starters)
 
 <!-- /TOC -->
 
@@ -25,8 +26,8 @@ Baseline `CLAUDE.md` files to copy into a project root, then prune. They're star
 - **`CLAUDE.starter.swe.md`** — for a coding/SWE project. Sets a default working agreement (rules 1–5 are project-agnostic and meant to stay), a git workflow, and slots for project-specific conventions.
 - **`CLAUDE.starter.writing.md`** — for a writing project. Sets the agent up as an honest critic/collaborator and keeps its own prose free of AI tells; the proactive counterpart to the `writing/ai-tell-audit` skill.
 
-### `skills/`
-Skills usable via the `Skill` tool or a `/slash-command`, grouped by domain (`swe/` for software work, `uiux/` for interface design; future domains get their own folder).
+### `plugins/`
+Skills usable via the `Skill` tool or a `/slash-command`, one plugin per skill, grouped by domain (`swe/` for software work, `uiux/` for interface design, `writing/` for prose and fiction; future domains get their own folder). Each lives at `plugins/<domain>/<name>/skills/<name>/`. The domain folders only organize this repo; they aren't part of the install or invocation name. See Usage for installing.
 
 #### Software
 
@@ -58,7 +59,7 @@ Skills usable via the `Skill` tool or a `/slash-command`, grouped by domain (`sw
 | `uiux/ui-taste` | Anti-slop *visual* UI design for product and marketing surfaces. Reads the brief instead of defaulting to a templated look, then builds around a normalized **style contract**. Goes beyond avoiding tells to visual-aesthetic reasoning: a **governing concept** that gives the surface a soul (interpreted from audience/brand, not looked up from clichés), color harmony, and hierarchy as aesthetic rhythm. The aesthetic is pluggable: pick a built-in style (`minimalist`, `brutalist`, etc), describe your own, hand over a reference image, or let it infer one. Enforces style-independent invariants that no style may override, plus an AI-tells catalog and a pre-flight check. |
 | `uiux/ui-style-guide` | Systematizes a resolved visual language into a shareable **style guide / design system**: a token taxonomy (color roles, type scale with size/line-height, spacing, etc), a component inventory showing every component in every state , and grid/spacing/iconography specimens. Also judges *whether a project needs a system at all* vs. a lightweight guide. |
 
-> `uiux/ux-principles` (does it *work*) and `uiux/ui-taste` (how it *looks and feels*) are designed to pair, but each works standalone and requires neither the other nor any framework skill. `uiux/ui-taste` and `uiux/ui-style-guide` pair especially closely: `ui-taste` decides the visual language, `ui-style-guide` documents and componentizes it. New visual styles for `ui-taste` are pluggable: drop a style pack into `uiux/ui-taste/styles/` following `_template.md`.
+> `uiux/ux-principles` (does it *work*) and `uiux/ui-taste` (how it *looks and feels*) are designed to pair, but each works standalone and requires neither the other nor any framework skill. `uiux/ui-taste` and `uiux/ui-style-guide` pair especially closely: `ui-taste` decides the visual language, `ui-style-guide` documents and componentizes it. New visual styles for `ui-taste` are pluggable: drop a style pack into `plugins/uiux/ui-taste/skills/ui-taste/styles/` following `_template.md`.
 
 #### Writing
 
@@ -68,13 +69,13 @@ Skills usable via the `Skill` tool or a `/slash-command`, grouped by domain (`sw
 | `writing/world-audit` | Audit an existing fiction world - scans your notes, bible, or draft for missing rules, contradictions, unbounded magic/tech, infodump risk, and thin sensory detail, then fixes what you approve. Invoke with `/world-audit`. |
 | `writing/character-building` | Interactive fiction character-building - interviews you to build one character in depth or a whole cast web, centering the want-vs-need contradiction, the ghost and lie, and revelation through choice under pressure. Invoke with `/character-building`. |
 | `writing/character-audit` | Audit existing fiction characters - scans your profiles, notes, or draft for want-without-need, flat/too-perfect/too-evil characters, obstacle-only opponents, dumped characterization, and dialogue without subtext, then fixes what you approve. Invoke with `/character-audit`. |
-| `writing/ai-tell-audit` | Audit prose for AI writing tells - detects and advises fixes for puffery, overused AI vocabulary, negative parallelism, superficial -ing tails, vague "associated with" links, source disclaimers, chatbot residue, over-explanation (defending a choice already made, rating your own material, clauses that gloss the point just made), and citation hallucination, severity-ranked and cluster-gated to avoid over-correcting. Works across registers - technical docs as well as essays, fiction, and marketing - and the register decides both which tells apply and what counts as load-bearing: the same clause can be a cut in a design doc and characterization in a novel. Detect-and-advise, never a silent rewrite; a light script keeps its phrase lists synced with Wikipedia. Invoke with `/ai-tell-audit`. **Installs as a plugin** (see Usage). |
+| `writing/ai-tell-audit` | Audit prose for AI writing tells - detects and advises fixes for puffery, overused AI vocabulary, negative parallelism, superficial -ing tails, vague "associated with" links, source disclaimers, chatbot residue, over-explanation (defending a choice already made, rating your own material, clauses that gloss the point just made), and citation hallucination, severity-ranked and cluster-gated to avoid over-correcting. Works across registers - technical docs as well as essays, fiction, and marketing - and the register decides both which tells apply and what counts as load-bearing: the same clause can be a cut in a design doc and characterization in a novel. Detect-and-advise, never a silent rewrite; a light script keeps its phrase lists synced with Wikipedia. Invoke with `/ai-tell-audit`. |
 
 ## Usage
 
-### Skills as plugins (migration in progress)
+### Installing skills
 
-This repo is also a Claude Code plugin marketplace named `eeriea-skills`, with one plugin per skill, so each project can turn on only the skills it uses. Migrated so far: `writing/ai-tell-audit`. The rest still live under `skills/` and are copied by hand (see below) until they move.
+This repo is a Claude Code plugin marketplace named `eeriea-skills`, with one plugin per skill, so each project can turn on only the skills it uses.
 
 **Install on any machine.** Register the marketplace once per machine, then install a skill into each project that needs it:
 
@@ -85,7 +86,9 @@ claude plugin install ai-tell-audit@eeriea-skills --scope project
 
 `--scope project` records the choice in the project's `.claude/settings.json`, so the project's skill list is committed with it. A fresh clone still needs the `install` command run once; the committed setting doesn't download the plugin by itself. Turn on auto-update for the marketplace in `/plugin` → Marketplaces so pushes to this repo reach every machine.
 
-**Author on the machine with this checkout.** Register the local folder instead of GitHub:
+### Authoring
+
+**Use the local checkout on the machine you edit from.** Register the local folder instead of GitHub:
 
 ```
 claude plugin marketplace add F:/projects/agent-skills
@@ -95,13 +98,13 @@ A local marketplace loads plugins in place, so an edit to `plugins/<domain>/<ski
 
 **Invoking.** A plugin skill's full name is `/<plugin>:<skill>` (`/ai-tell-audit:ai-tell-audit`). The bare `/ai-tell-audit` works too, unless something else in the project uses that name, such as an old hand-copied `.claude/skills/ai-tell-audit/`. Delete those copies when you switch a project to the plugin.
 
-**Adding or migrating a skill.**
+**Adding a skill.**
 1. Put it at `plugins/<domain>/<name>/skills/<name>/SKILL.md`. The plugin is named after its skill, and the SKILL.md frontmatter `name` must match the folder.
 2. Run `python scripts/build-manifests.py`. It writes the plugin's `.claude-plugin/plugin.json` and the catalog at `.claude-plugin/marketplace.json` from the frontmatter. Those files are generated, so don't edit them by hand; `--check` exits 1 if they're stale.
 3. Run `claude plugin validate .` to check the result.
 
-### Copying by hand (starters, and skills not yet migrated)
+**`references.md` is author-only.** When a skill folder contains a `references.md`, it's a memory-jog recording what the skill was built on, not part of the skill. It ships with the plugin, but nothing in the skill links to it, so Claude never reads it.
 
-- **Starter:** copy `CLAUDE.starter.swe.md` (coding/SWE) or `CLAUDE.starter.writing.md` (writing) → `<project>/CLAUDE.md`, then adapt and delete the leading comment block.
-- **Skills:** copy the individual skill subfolder into a project's `.claude/skills/` - e.g. `skills/swe/code-smell-audit/` → `<project>/.claude/skills/code-smell-audit/` - then invoke by name. The `swe/` and `writing/` groupings are for organizing this repo; they aren't part of the invocation path.
-- **`references.md` is author-only.** When a skill folder contains a `references.md`, it's a memory-jog recording what the skill was built on - not part of the skill. Leave it out when copying a skill into a project. Migrated plugins do ship it, but nothing in the skill links to it, so Claude never reads it.
+### `CLAUDE.md` starters
+
+Copy `CLAUDE.starter.swe.md` (coding/SWE) or `CLAUDE.starter.writing.md` (writing) → `<project>/CLAUDE.md`, then adapt and delete the leading comment block.

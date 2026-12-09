@@ -1,0 +1,12 @@
+{
+  "name": "testing-discipline",
+  "description": "Language- and framework-agnostic testing discipline for writing and reviewing tests.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

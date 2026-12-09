@@ -8,9 +8,105 @@
   },
   "plugins": [
     {
+      "name": "cicd-pipeline",
+      "source": "./plugins/swe/cicd-pipeline",
+      "description": "Platform-agnostic CI/CD deployment pipeline design and review.",
+      "category": "swe"
+    },
+    {
+      "name": "code-smell-audit",
+      "source": "./plugins/swe/code-smell-audit",
+      "description": "Code smell audit and refactoring skill.",
+      "category": "swe"
+    },
+    {
+      "name": "debugging-discipline",
+      "source": "./plugins/swe/debugging-discipline",
+      "description": "Language- and framework-agnostic debugging discipline.",
+      "category": "swe"
+    },
+    {
+      "name": "docs-prose-compaction",
+      "source": "./plugins/swe/docs-prose-compaction",
+      "description": "Compact documentation and code prose — code comments, engineering docs, reports, runbooks, commit messages, PR descriptions, UI copy — by cutting what a competent reader recovers for free, while defending every load-bearing fact.",
+      "category": "swe"
+    },
+    {
+      "name": "gql-frontend-arch",
+      "source": "./plugins/swe/gql-frontend-arch",
+      "description": "Architecture guidance for building a frontend web application that consumes a GraphQL backend and is used collaboratively by a small team.",
+      "category": "swe"
+    },
+    {
+      "name": "outward-facing-docs",
+      "source": "./plugins/swe/outward-facing-docs",
+      "description": "Write and review documents aimed at a reader outside the repo that produced them — another team's engineers, an upstream API team, a partner, a client's technical staff.",
+      "category": "swe"
+    },
+    {
+      "name": "react-best-practices",
+      "source": "./plugins/swe/react-best-practices",
+      "description": "Use when creating new React components, implementing hooks or state management, or reviewing React/TypeScript code (.jsx/.tsx) for quality.",
+      "category": "swe"
+    },
+    {
+      "name": "safe-refactor",
+      "source": "./plugins/swe/safe-refactor",
+      "description": "Language- and framework-agnostic discipline for refactoring — restructuring existing code to improve its design without changing observable behavior.",
+      "category": "swe"
+    },
+    {
+      "name": "testing-discipline",
+      "source": "./plugins/swe/testing-discipline",
+      "description": "Language- and framework-agnostic testing discipline for writing and reviewing tests.",
+      "category": "swe"
+    },
+    {
+      "name": "ui-style-guide",
+      "source": "./plugins/uiux/ui-style-guide",
+      "description": "Systematize a project's visual language into a shareable style guide and, when the project warrants it, a design system.",
+      "category": "uiux"
+    },
+    {
+      "name": "ui-taste",
+      "source": "./plugins/uiux/ui-taste",
+      "description": "Anti-slop visual UI design for product and marketing surfaces (landing pages, portfolios, app screens, forms, dashboards).",
+      "category": "uiux"
+    },
+    {
+      "name": "ux-principles",
+      "source": "./plugins/uiux/ux-principles",
+      "description": "Framework- and style-agnostic user-experience discipline for any interface — web, product, dashboard, form, or marketing surface.",
+      "category": "uiux"
+    },
+    {
       "name": "ai-tell-audit",
       "source": "./plugins/writing/ai-tell-audit",
       "description": "Audit prose for AI writing tells and advise fixes, without rewriting behind the writer's back.",
+      "category": "writing"
+    },
+    {
+      "name": "character-audit",
+      "source": "./plugins/writing/character-audit",
+      "description": "Audit existing fiction characters for depth and craft.",
+      "category": "writing"
+    },
+    {
+      "name": "character-building",
+      "source": "./plugins/writing/character-building",
+      "description": "Interactive fiction character-building skill.",
+      "category": "writing"
+    },
+    {
+      "name": "world-audit",
+      "source": "./plugins/writing/world-audit",
+      "description": "Audit an existing fiction world for coherence and craft.",
+      "category": "writing"
+    },
+    {
+      "name": "world-building",
+      "source": "./plugins/writing/world-building",
+      "description": "Interactive fiction world-building skill.",
       "category": "writing"
     }
   ]

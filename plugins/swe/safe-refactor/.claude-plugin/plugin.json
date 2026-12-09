@@ -1,0 +1,12 @@
+{
+  "name": "safe-refactor",
+  "description": "Language- and framework-agnostic discipline for refactoring — restructuring existing code to improve its design without changing observable behavior.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

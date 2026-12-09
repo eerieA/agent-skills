@@ -1,0 +1,12 @@
+{
+  "name": "outward-facing-docs",
+  "description": "Write and review documents aimed at a reader outside the repo that produced them — another team's engineers, an upstream API team, a partner, a client's technical staff.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "world-building",
+  "description": "Interactive fiction world-building skill.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "writing"
+  ]
+}

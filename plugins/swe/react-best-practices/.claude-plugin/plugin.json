@@ -1,0 +1,12 @@
+{
+  "name": "react-best-practices",
+  "description": "Use when creating new React components, implementing hooks or state management, or reviewing React/TypeScript code (.jsx/.tsx) for quality.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

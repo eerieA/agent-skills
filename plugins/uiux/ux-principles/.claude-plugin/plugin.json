@@ -1,0 +1,12 @@
+{
+  "name": "ux-principles",
+  "description": "Framework- and style-agnostic user-experience discipline for any interface — web, product, dashboard, form, or marketing surface.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "uiux"
+  ]
+}

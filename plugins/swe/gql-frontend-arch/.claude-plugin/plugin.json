@@ -1,0 +1,12 @@
+{
+  "name": "gql-frontend-arch",
+  "description": "Architecture guidance for building a frontend web application that consumes a GraphQL backend and is used collaboratively by a small team.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

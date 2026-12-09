@@ -1,0 +1,12 @@
+{
+  "name": "ui-taste",
+  "description": "Anti-slop visual UI design for product and marketing surfaces (landing pages, portfolios, app screens, forms, dashboards).",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "uiux"
+  ]
+}

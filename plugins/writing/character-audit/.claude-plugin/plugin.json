@@ -1,0 +1,12 @@
+{
+  "name": "character-audit",
+  "description": "Audit existing fiction characters for depth and craft.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "writing"
+  ]
+}

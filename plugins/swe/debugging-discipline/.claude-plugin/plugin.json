@@ -1,0 +1,12 @@
+{
+  "name": "debugging-discipline",
+  "description": "Language- and framework-agnostic debugging discipline.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

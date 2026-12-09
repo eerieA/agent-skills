@@ -1,0 +1,12 @@
+{
+  "name": "cicd-pipeline",
+  "description": "Platform-agnostic CI/CD deployment pipeline design and review.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

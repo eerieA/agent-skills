@@ -1,0 +1,12 @@
+{
+  "name": "ui-style-guide",
+  "description": "Systematize a project's visual language into a shareable style guide and, when the project warrants it, a design system.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "uiux"
+  ]
+}

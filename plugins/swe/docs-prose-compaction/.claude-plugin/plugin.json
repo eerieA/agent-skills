@@ -1,0 +1,12 @@
+{
+  "name": "docs-prose-compaction",
+  "description": "Compact documentation and code prose — code comments, engineering docs, reports, runbooks, commit messages, PR descriptions, UI copy — by cutting what a competent reader recovers for free, while defending every load-bearing fact.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}
