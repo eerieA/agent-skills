@@ -76,10 +76,11 @@ BLOCKS = [
         "hints": ("word choice", "vocabulary", "overused", "specific words"),
         "baseline": {
             "actually", "additionally", "align", "boasts", "bolstered", "crucial",
-            "delve", "emphasize", "emphasizing", "enduring", "enhance", "foster",
-            "fostering", "garner", "highlight", "highlighting", "interplay",
-            "intricate", "key", "landscape", "pivotal", "showcase", "showcasing",
-            "tapestry", "testament", "underscore", "valuable", "vibrant",
+            "deep dive", "delve", "emphasize", "emphasizing", "enduring", "enhance",
+            "foster", "fostering", "garner", "highlight", "highlighting",
+            "interplay", "intricate", "key", "landscape", "meticulously", "pivotal",
+            "robust", "showcase", "showcasing", "tapestry", "testament",
+            "underscore", "valuable", "vibrant",
         },
         "rejected": set(),
     },
@@ -102,6 +103,8 @@ BLOCKS = [
         "rejected": {
             "boasts a", "diverse array", "enhancing", "featuring", "may vary",
             "natural beauty", "rich", "showcasing", "vibrant", "worth noting",
+            # scraped from a quoted example: a magazine title, not puffery
+            "national journal",
         },
     },
     {
@@ -216,9 +219,10 @@ def replace_block(text: str, name: str, new_body: str) -> str:
 
 
 def _parse_words(block: str, mode: str) -> set[str]:
-    if mode == "word":
-        return {w.strip() for w in re.split(r"[,\s]+", block) if w.strip()}
-    return {p.strip() for p in block.split(",") if p.strip()}
+    # Both modes render comma-separated, so split on commas only. Splitting the
+    # word block on whitespace too would break a baseline entry like "deep dive"
+    # in two and make --check report it as new on every run.
+    return {" ".join(p.split()) for p in block.split(",") if p.strip()}
 
 
 def main() -> int:

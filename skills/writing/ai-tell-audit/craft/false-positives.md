@@ -36,6 +36,11 @@ A single em dash means nothing. Em dash **+** rule-of-three **+** "vibrant tapes
   nothing.
 - **Clean, complex formatting.** Templates and visual editors produce tidy output
   with no AI.
+- **Synonym cycling from a non-native writer.** Many schools (Italian ones, for
+  example) teach students to avoid repeating a word. Elegant variation (D6) from such
+  a writer is training, not a model.
+- **No dashes at all.** Newer models are tuned to avoid them, so a dash-free text
+  proves nothing either way.
 
 ## Never touch (secondhand text)
 
@@ -123,6 +128,14 @@ defect.
   but it really was certain.)"
 - **A choice the writer could defend.** If they can say *why* they cut a word or
   used one, that's a strong human signal.
+- **Plain syntax a model avoids.** Wikipedia's comparison found these more common in
+  human text than in AI text: simple *there is / it has* phrasing; plain verbs (*wrote,
+  moved, used, tried, died*) over stiff ones; definite and superlative claims (*was the
+  first*, *is the only*, *one of the best*); single qualifiers (*very*, *perhaps*,
+  *tends to*); and stock wordy phrases (*in order to*, *the fact that*, *all of the*,
+  *a part of*). Tightening these is a style edit, never an AI finding.
+- **Text older than December 2022.** Writing that predates public chatbots is human,
+  whatever patterns it trips.
 
 When these are present, the prose is doing something a model rarely does. Preserve
 it, even if it also trips a pattern.

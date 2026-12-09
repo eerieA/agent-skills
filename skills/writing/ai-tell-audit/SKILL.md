@@ -8,12 +8,14 @@ description: >
   register sets which tells apply, and the default when unstated is technical. Point
   it at a draft, doc, diff, or any paste; it scans for the giveaways that mark text
   as machine-generated: puffery and
-  significance inflation, promotional tone, formulaic structures (rule of three,
-  "not X but Y", "Despite challenges"), stylistic quirks (elegant variation, false
-  ranges, copula avoidance), formatting tells (em dashes, mechanical boldface, title
-  case), over-explanation (defending a point already made, rating your own material,
-  justifying a recommendation against its alternative, graded praise in a reply to a
-  colleague), and voiceless "clean but soulless" prose. Tiered by severity with a strong
+  significance inflation, vague "associated with" links, source-pointing, formulaic
+  structures (rule of three, "not X but Y" / "Y rather than X", "Despite
+  challenges"), stylistic quirks (false ranges, copula avoidance), formatting tells
+  (mechanical boldface, title case, unfilled placeholders), over-explanation
+  (defending a point already made, rating your own material, source disclaimers and
+  "should be treated as" framings, graded praise in a reply to a colleague), and
+  voiceless "clean but soulless" prose. Older-model tells (em dashes, promotional
+  tone, elegant variation) are kept but marked dated. Tiered by severity with a strong
   false-positives guard so it flags clusters, not lone coincidences, and never
   flattens legitimate human writing. Produces a prioritized findings table, then
   fixes only what the writer approves. Invoke with /ai-tell-audit.
@@ -61,6 +63,12 @@ The tier decides *when* you flag, not just how loud.
 When in doubt on a Medium item, **don't flag it** - note it silently and see whether
 the cluster forms. A lone em dash, one "however", one curly quote: not a finding.
 
+**Tells have eras.** Each model generation has its own habits: em dashes and
+brochure adjectives were older-model tells, and current models avoid them. Entries
+marked **dated** in `craft/patterns.md` drop one tier for recent text. If you know
+roughly when the text was written, say so in the findings, and weigh the current
+tells (A9, A10, E6, the B9 over-split note) more heavily for recent text.
+
 **In technical prose with no vocabulary problem, look at the E group first.** A doc can
 be free of every wording and formatting tell and still read as machine-written because
 no claim is allowed to stand alone: every point gets a defending clause, every
@@ -69,10 +77,19 @@ usually the largest available cut, and the one the writer feels most immediately
 also the easiest to overdo - `false-positives.md`'s *load-bearing clauses* guard is
 mandatory reading before acting on an E finding.
 
-**Exception - citations.** Citation hallucination (`craft/bad-citation.md`) inverts
-the cluster rule: a *single* malformed reference (checksum-invalid ISBN, wrong-paper
-DOI, author dead at the cited date) is High evidence standalone, because humans
-almost never fabricate one. Flag those on first hit.
+**Then check sentence shape**: rule of three (B1) and colon and semicolon chaining
+(B9), plus totalizing quantifiers (A8) as a credibility check. These are the
+commonest tells left in reference prose that passes the vocabulary scan, because each
+is a normal habit once and a tell only when it repeats down the page. Each entry says
+what to keep. A8 is the weakest evidence of the three: definite claims are a human
+habit too, so report it as a fix for trust, not as proof of AI.
+
+**Exception - citations and placeholders.** Citation hallucination
+(`craft/bad-citation.md`) inverts the cluster rule: a *single* malformed reference
+(checksum-invalid ISBN, wrong-paper DOI, author dead at the cited date) is High
+evidence standalone, because humans almost never fabricate one. An unfilled template
+slot (D9: `[Your Name]`, `INSERT_SOURCE_URL`, `2025-XX-XX`) works the same way. Flag
+those on first hit.
 
 ## Audit workflow
 
@@ -117,7 +134,12 @@ almost never fabricate one. Flag those on first hit.
 `craft/patterns.md` from Wikipedia's "Signs of AI writing" page, so the catalog does
 not drift as the community guide evolves. The skill works fully without ever running
 it; run it when you suspect the vocab list has gone stale. It updates only the
-marked, auto-generated block and leaves the hand-written patterns untouched.
+marked, auto-generated blocks and leaves the hand-written patterns untouched.
+
+The script syncs **word lists only**. It cannot tell when Wikipedia adds a section,
+retires a tell to "historical indicators", or changes its advice. Those changes are
+where the catalog drifts most, so when you run the script, also skim the page's
+section headings against `craft/patterns.md` by hand.
 
 A lightweight regex pre-screen can be added later against the same block; for now the
 scan is judgment-driven against `craft/`.

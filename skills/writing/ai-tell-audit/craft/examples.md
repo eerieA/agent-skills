@@ -31,21 +31,23 @@ feeling. The fix removed the tells without flattening the voice.
 
 ## 2. Puffed encyclopedia entry → neutral fact (reference register)
 
-Cluster: copula avoidance, significance inflation, superficial -ing tail, vague
-attribution.
+Cluster: superficial -ing tails, significance inflation, promotional tone. Quoted
+from a 2023 revision of the Wikipedia article on Douéra.
 
 **Before**
-> Serving as a focal point of regional identity, the market stands as an enduring
-> testament to local craftsmanship, drawing visitors from across the region and
-> highlighting the community's deep connection to tradition. Experts believe it
-> plays a vital role in the local economy.
+> As of the April 2008 census, the population of Douera stood at approximately 56,998
+> inhabitants, creating a lively community within its borders. Situated in the
+> central-north region of the country, Douera enjoys close proximity to the capital
+> city, Algiers, further enhancing its significance as a dynamic hub of activity and
+> culture.
 
 **After**
-> The market operates every Saturday and sells produce, textiles, and livestock. A
-> 2019 municipal survey attributed about 12% of the town's retail activity to it.
+> Douera had 56,998 inhabitants at the April 2008 census. It is in the central north
+> of the country, near the capital, Algiers.
 
-Here the correct voice *is* neutral - no personality added, just tells removed and a
-real figure substituted for the vague authority.
+Here the correct voice *is* neutral - no personality added, just tells removed. The
+facts were already in the original; the -ing tails had buried them under claims
+nobody sourced.
 
 ---
 
