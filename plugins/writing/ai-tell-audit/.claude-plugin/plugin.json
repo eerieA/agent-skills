@@ -1,0 +1,12 @@
+{
+  "name": "ai-tell-audit",
+  "description": "Audit prose for AI writing tells and advise fixes, without rewriting behind the writer's back.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "writing"
+  ]
+}

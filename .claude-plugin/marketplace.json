@@ -1,0 +1,17 @@
+{
+  "name": "eeriea-skills",
+  "owner": {
+    "name": "eerieA"
+  },
+  "metadata": {
+    "description": "Personal Claude Code skills for software, UI/UX, and writing work, one plugin per skill."
+  },
+  "plugins": [
+    {
+      "name": "ai-tell-audit",
+      "source": "./plugins/writing/ai-tell-audit",
+      "description": "Audit prose for AI writing tells and advise fixes, without rewriting behind the writer's back.",
+      "category": "writing"
+    }
+  ]
+}

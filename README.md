@@ -12,6 +12,8 @@ Personal collection of reusable [Claude Code](https://claude.com/claude-code) as
             - [UI/UX](#uiux)
             - [Writing](#writing)
     - [Usage](#usage)
+        - [Skills as plugins (migration in progress)](#skills-as-plugins-migration-in-progress)
+        - [Copying by hand (starters, and skills not yet migrated)](#copying-by-hand-starters-and-skills-not-yet-migrated)
 
 <!-- /TOC -->
 
@@ -66,10 +68,40 @@ Skills usable via the `Skill` tool or a `/slash-command`, grouped by domain (`sw
 | `writing/world-audit` | Audit an existing fiction world - scans your notes, bible, or draft for missing rules, contradictions, unbounded magic/tech, infodump risk, and thin sensory detail, then fixes what you approve. Invoke with `/world-audit`. |
 | `writing/character-building` | Interactive fiction character-building - interviews you to build one character in depth or a whole cast web, centering the want-vs-need contradiction, the ghost and lie, and revelation through choice under pressure. Invoke with `/character-building`. |
 | `writing/character-audit` | Audit existing fiction characters - scans your profiles, notes, or draft for want-without-need, flat/too-perfect/too-evil characters, obstacle-only opponents, dumped characterization, and dialogue without subtext, then fixes what you approve. Invoke with `/character-audit`. |
-| `writing/ai-tell-audit` | Audit prose for AI writing tells - detects and advises fixes for puffery, overused AI vocabulary, negative parallelism, superficial -ing tails, em dashes, chatbot residue, over-explanation (defending a choice already made, rating your own material, clauses that gloss the point just made), and citation hallucination, severity-ranked and cluster-gated to avoid over-correcting. Works across registers - technical docs as well as essays, fiction, and marketing - and the register decides both which tells apply and what counts as load-bearing: the same clause can be a cut in a design doc and characterization in a novel. Detect-and-advise, never a silent rewrite; a light script keeps its phrase lists synced with Wikipedia. Invoke with `/ai-tell-audit`. |
+| `writing/ai-tell-audit` | Audit prose for AI writing tells - detects and advises fixes for puffery, overused AI vocabulary, negative parallelism, superficial -ing tails, vague "associated with" links, source disclaimers, chatbot residue, over-explanation (defending a choice already made, rating your own material, clauses that gloss the point just made), and citation hallucination, severity-ranked and cluster-gated to avoid over-correcting. Works across registers - technical docs as well as essays, fiction, and marketing - and the register decides both which tells apply and what counts as load-bearing: the same clause can be a cut in a design doc and characterization in a novel. Detect-and-advise, never a silent rewrite; a light script keeps its phrase lists synced with Wikipedia. Invoke with `/ai-tell-audit`. **Installs as a plugin** (see Usage). |
 
 ## Usage
 
+### Skills as plugins (migration in progress)
+
+This repo is also a Claude Code plugin marketplace named `eeriea-skills`, with one plugin per skill, so each project can turn on only the skills it uses. Migrated so far: `writing/ai-tell-audit`. The rest still live under `skills/` and are copied by hand (see below) until they move.
+
+**Install on any machine.** Register the marketplace once per machine, then install a skill into each project that needs it:
+
+```
+claude plugin marketplace add eerieA/agent-skills
+claude plugin install ai-tell-audit@eeriea-skills --scope project
+```
+
+`--scope project` records the choice in the project's `.claude/settings.json`, so the project's skill list is committed with it. A fresh clone still needs the `install` command run once; the committed setting doesn't download the plugin by itself. Turn on auto-update for the marketplace in `/plugin` → Marketplaces so pushes to this repo reach every machine.
+
+**Author on the machine with this checkout.** Register the local folder instead of GitHub:
+
+```
+claude plugin marketplace add F:/projects/agent-skills
+```
+
+A local marketplace loads plugins in place, so an edit to `plugins/<domain>/<skill>/skills/<skill>/` takes effect in every project on that machine at the next session or after `/reload-plugins`. Edit the skill here, not inside a project. Commit and push to release; there is no version number to bump. For a one-off test without registering anything, run `claude --plugin-dir plugins/<domain>/<skill>`.
+
+**Invoking.** A plugin skill's full name is `/<plugin>:<skill>` (`/ai-tell-audit:ai-tell-audit`). The bare `/ai-tell-audit` works too, unless something else in the project uses that name, such as an old hand-copied `.claude/skills/ai-tell-audit/`. Delete those copies when you switch a project to the plugin.
+
+**Adding or migrating a skill.**
+1. Put it at `plugins/<domain>/<name>/skills/<name>/SKILL.md`. The plugin is named after its skill, and the SKILL.md frontmatter `name` must match the folder.
+2. Run `python scripts/build-manifests.py`. It writes the plugin's `.claude-plugin/plugin.json` and the catalog at `.claude-plugin/marketplace.json` from the frontmatter. Those files are generated, so don't edit them by hand; `--check` exits 1 if they're stale.
+3. Run `claude plugin validate .` to check the result.
+
+### Copying by hand (starters, and skills not yet migrated)
+
 - **Starter:** copy `CLAUDE.starter.swe.md` (coding/SWE) or `CLAUDE.starter.writing.md` (writing) → `<project>/CLAUDE.md`, then adapt and delete the leading comment block.
 - **Skills:** copy the individual skill subfolder into a project's `.claude/skills/` - e.g. `skills/swe/code-smell-audit/` → `<project>/.claude/skills/code-smell-audit/` - then invoke by name. The `swe/` and `writing/` groupings are for organizing this repo; they aren't part of the invocation path.
-- **`references.md` is author-only.** When a skill folder contains a `references.md`, it's a memory-jog recording what the skill was built on - not part of the skill. Leave it out when copying a skill into a project.
+- **`references.md` is author-only.** When a skill folder contains a `references.md`, it's a memory-jog recording what the skill was built on - not part of the skill. Leave it out when copying a skill into a project. Migrated plugins do ship it, but nothing in the skill links to it, so Claude never reads it.
