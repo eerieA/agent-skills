@@ -91,10 +91,14 @@ claude plugin install ai-tell-audit@eeriea-skills --scope project
 **Use the local checkout on the machine you edit from.** Register the local folder instead of GitHub:
 
 ```
-claude plugin marketplace add F:/projects/agent-skills
+claude plugin marketplace add /path/to/agent-skills
 ```
 
-A local marketplace loads plugins in place, so an edit to `plugins/<domain>/<skill>/skills/<skill>/` takes effect in every project on that machine at the next session or after `/reload-plugins`. Edit the skill here, not inside a project. Commit and push to release; there is no version number to bump. For a one-off test without registering anything, run `claude --plugin-dir plugins/<domain>/<skill>`.
+**Improve a skill from the project you're working in.** A local marketplace loads plugins in place, so the skill files a project uses *are* the files in this checkout. In the project's Claude session, run `/add-dir /path/to/agent-skills` and ask Claude to edit the skill under `plugins/<domain>/<skill>/skills/<skill>/`. Claude keeps the project's context, and the change takes effect in every project on that machine at the next session or after `/reload-plugins`. Commit and push from the checkout to release; there is no version number to bump.
+
+On a machine that installed from GitHub, the project uses a cached copy under `~/.claude/plugins/cache/`, and the next update overwrites it. Edit a checkout there instead (clone this repo and `/add-dir` it the same way), or copy your edited files into a checkout, then commit and push. Other machines pick up the change on their next marketplace update.
+
+For a one-off test without registering anything, run `claude --plugin-dir plugins/<domain>/<skill>`.
 
 **Invoking.** A plugin skill's full name is `/<plugin>:<skill>` (`/ai-tell-audit:ai-tell-audit`). The bare `/ai-tell-audit` works too, unless something else in the project uses that name, such as an old hand-copied `.claude/skills/ai-tell-audit/`. Delete those copies when you switch a project to the plugin.
 
