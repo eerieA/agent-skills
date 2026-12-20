@@ -4,7 +4,9 @@ description: >
   Code smell audit and refactoring skill. Scans a codebase (or specified files)
   for silent fallbacks, dead code, missing guards, hardcoded external names,
   order-dependent behavior, duplicated sources of truth, timing band-aids over
-  race conditions, and other reliability anti-patterns. Produces a prioritized findings table, then
+  race conditions, fire-and-forget async calls, deferred work that outlives its
+  target, unserialized async read-modify-write, identity keys that collide or
+  change between loads, and other reliability anti-patterns. Produces a prioritized findings table, then
   fixes what the user approves. Invoke with /code-smell-audit.
 ---
 
@@ -42,6 +44,28 @@ Look for:
 
 **Fix pattern:** raise a `ValueError` (or domain-appropriate exception) with a message
 that names the missing object and the query used to find it.
+
+#### When the fallback gets written back
+
+Check whether any later path saves the fallback value to the source it failed to read.
+If it does, a recoverable read error becomes permanent data loss: the damaged but
+salvageable original is overwritten with the empty default on the next save.
+
+```ts
+async function readIndex(): Promise<VaultIndex> {
+  try {
+    return JSON.parse(await readTextFile(INDEX_PATH))
+  } catch {
+    return { folders: [], notePaths: {} }   // a corrupt file reads as an empty index...
+  }
+}
+// ...and the next writeIndex(index) replaces the corrupt file with the empty one.
+```
+
+Tell "absent" apart from "unreadable". A missing file returning an empty default is often
+correct (first run). A file that exists but fails to parse is not: raise, and never write
+over a file you could not read. Say in the finding that the fallback is persisted, and
+fix it ahead of other High findings.
 
 ---
 
@@ -143,6 +167,32 @@ Look for:
 **Fix pattern:** catch only the specific exception you expect. Log or re-raise
 unexpected exceptions. If None is a valid return, make that explicit in the type and
 document why.
+
+#### Implicit swallowing: fire-and-forget async calls
+
+No `try` or `except` appears anywhere, yet the error is still lost. An async call whose
+promise (or task, or future) nobody awaits, returns, or attaches a handler to drops its
+failure on the floor, while the code around it carries on as if it succeeded. A search
+for `catch` finds nothing to flag.
+
+```ts
+function renameFolder(folder: Folder, name: string) {
+  setFolders((fs) => fs.map((f) => (f.id === folder.id ? { ...f, name } : f)))  // UI shows it done
+  adapter.saveFolder({ ...folder, name })   // a rejection here reaches no one
+}
+```
+
+Look for:
+- A promise-returning call used as a bare statement: no `await`, `return`, or `.catch`
+- `void someAsyncCall()`
+- Async callbacks passed to something that ignores their result: `setTimeout(async () => ...)`,
+  event handlers, `array.forEach(async ...)`
+- `asyncio.create_task(...)` or `go func()` whose result or error is never collected
+
+**Fix pattern:** await the call at a level that can tell the user, or attach a handler
+that reports the failure with context (what was being saved). A handler that only logs to
+a console nobody reads is the same swallowing in a new place. In TypeScript, the
+`@typescript-eslint/no-floating-promises` rule finds these mechanically.
 
 ---
 
@@ -381,6 +431,133 @@ Look for:
 undefined /* still loading */`), and only fall back to a real default (`?? 0`, `?? null`)
 once the source has resolved. The two states — "source not ready" and "source ready, no
 match" — must be checked independently, never inferred from the same `.get()` call.
+
+---
+
+### 13. Deferred work outlives its target (High)
+
+A timer, debounce, retry, in-flight request, or subscription is scheduled for an entity,
+and the entity is deleted, renamed, closed, or swapped out before the work runs. When it
+runs, it acts on the old entity anyway: a debounced save writes a deleted record back, a
+late response fills a view that now shows something else, a retry recreates what the user
+removed. Unlike #11, the delay itself is legitimate. The bug is that nothing cancels it
+when its target goes away.
+
+```ts
+const saveTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
+function scheduleSave(note: Note) {
+  clearTimeout(saveTimers.get(note.id))
+  saveTimers.set(note.id, setTimeout(() => adapter.saveNote(note), 300))
+}
+
+function deleteNote(id: string) {
+  setNotes((ns) => ns.filter((n) => n.id !== id))
+  adapter.deleteNote(id)   // a save scheduled in the last 300 ms still fires and writes it back
+}
+```
+
+Look for:
+- A map or set of timers, handles, or controllers keyed by entity id, and an end-of-life
+  path (delete, rename, close, unmount) that never touches it
+- Debounced or throttled writes, and retries, keyed to something the user can delete
+- `.then` callbacks on a request that write into state for an entity that may be gone by
+  the time the response arrives
+- Listeners or subscriptions added on create and never removed on teardown
+- Work tied to a whole context that can switch (account, workspace, open folder) and
+  still running after the switch
+
+Check every path that ends the entity's life, not just the obvious one. Cascading deletes
+(deleting a folder deletes its notes) and context switches are the paths most often missed.
+
+**Fix pattern:** cancel the pending work where the entity's life ends: clear the timer,
+abort the request (`AbortController`), unsubscribe. Put the cancellation in the one
+function every end-of-life path goes through, so cascades get it for free. Where the work
+cannot be cancelled, have the callback check that its target still exists (or that a
+generation counter has not moved) before it writes anything.
+
+---
+
+### 14. Unserialized async read-modify-write (High)
+
+An async function reads shared state, awaits, and then writes state based on what it read.
+Another call on the same state can run during the await, so the write is based on a stale
+read: one call's change overwrites the other's, an entry is removed while another call is
+halfway through adding it, or two writes of the same file finish out of order and the
+older snapshot wins. Single-threaded runtimes (JavaScript, Python asyncio) hide this,
+because every line looks atomic. Every `await` is a point where other code can run.
+
+```ts
+async function saveNote(note: Note) {
+  const path = notePath(note, index)         // reads shared state
+  await mkdir(dirname(path))                 // other calls run here...
+  await writeTextFile(path, serialize(note)) // ...and here
+  index.notePaths[note.id] = path            // writes a path computed before a folder rename ran
+  await writeIndex(index)                    // two of these in flight can land out of order
+}
+```
+
+Look for:
+- Module or closure state read before an `await` and written after it
+- Async functions on the same resource that can be called while another is still running:
+  from an unawaited caller, a timer, a UI event, a file watcher
+- More than one write of the same file or record in flight at once
+- Cleanup passes that judge state halfway through another call's operation ("drop index
+  entries whose file does not exist yet")
+
+**Fix pattern:** run every mutation of the shared resource through one queue owned by the
+module that owns the resource, so each call starts after the previous one finishes and
+sees its result. Where it fits, move the read and the write together so no `await` sits
+between them.
+
+```ts
+let queue: Promise<unknown> = Promise.resolve()
+
+function serialized<T>(op: () => Promise<T>): Promise<T> {
+  const run = queue.then(op)
+  queue = run.catch(() => {})   // one failed call must not block every later one
+  return run
+}
+```
+
+The caller still receives `run`, failure included, so the queue does not swallow errors.
+Do not scatter per-function locks: two locks on one resource bring back the interleaving
+between them.
+
+---
+
+### 15. Identity keys that collide or change between loads (High)
+
+The key that identifies a record is either not unique (two records get the same key and
+silently share one storage slot) or not stable (the same record gets a different key on
+each load, so anything that referred to it breaks). The first loses or merges data. The
+second breaks references and leaves orphaned entries behind. Neither raises an error.
+
+```ts
+// Not unique: two notes titled "Untitled" in one folder both map to Untitled.md.
+// Saving the second overwrites the first; deleting either deletes both.
+const path = `${folderDir}/${note.title}.md`
+
+// Not stable: a file without a stored id gets a new random one on every load.
+const id = meta.id ?? crypto.randomUUID()
+```
+
+Look for:
+- File paths, storage keys, cache keys, or URL slugs built from a user-editable or
+  non-unique field (title, name, label), with no collision check where records are
+  created or renamed
+- "Create" paths that save immediately under a default name ("Untitled", "New item")
+- Ids generated at load time (random, counter, timestamp) for records whose identity must
+  survive a restart, and that are never saved back
+- Ids taken from a record's position in a list
+- Keys compared case-sensitively when the storage is not: `Note.md` and `note.md` are one
+  file on Windows and default macOS filesystems
+
+**Fix pattern:** decide what identifies the record, then enforce it where keys are made:
+pick a free name on create (`Untitled 2`), refuse a rename that collides, or key storage
+on something unique. For stability, persist a generated id, or derive the key from
+something that does not change between loads. Compare keys under the same case and
+normalization rules as the storage that holds them.
 
 ---
 
