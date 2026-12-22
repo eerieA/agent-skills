@@ -1,0 +1,12 @@
+{
+  "name": "architecture-discipline",
+  "description": "Language- and framework-agnostic discipline for software architecture: deciding where code and state belong, drawing architecture diagrams people can read, and checking architecture documents against the code.",
+  "author": {
+    "name": "eerieA"
+  },
+  "homepage": "https://github.com/eerieA/agent-skills",
+  "repository": "https://github.com/eerieA/agent-skills",
+  "keywords": [
+    "swe"
+  ]
+}

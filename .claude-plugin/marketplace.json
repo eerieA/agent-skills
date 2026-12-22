@@ -8,6 +8,12 @@
   },
   "plugins": [
     {
+      "name": "architecture-discipline",
+      "source": "./plugins/swe/architecture-discipline",
+      "description": "Language- and framework-agnostic discipline for software architecture: deciding where code and state belong, drawing architecture diagrams people can read, and checking architecture documents against the code.",
+      "category": "swe"
+    },
+    {
       "name": "cicd-pipeline",
       "source": "./plugins/swe/cicd-pipeline",
       "description": "Platform-agnostic CI/CD deployment pipeline design and review.",

@@ -33,6 +33,7 @@ Skills usable via the `Skill` tool or a `/slash-command`, one plugin per skill, 
 
 | Skill | What it does |
 |---|---|
+| `swe/architecture-discipline` | Language- and framework-agnostic software architecture discipline - deciding where code and state belong and when a boundary is worth its cost, common patterns filed by what forces them (each with its costs and a simpler option to try first), drawing architecture diagrams people can read (role names, limits inside boxes, labelled arrows, render and look), and checking architecture docs against the code. A project's own architecture guidance wins where it exists. |
 | `swe/code-smell-audit` | Code-smell audit and refactor - scans for silent fallbacks, dead code, missing guards, and other reliability anti-patterns, then fixes what you approve. Invoke with `/code-smell-audit`. |
 | `swe/debugging-discipline` | Language- and framework-agnostic debugging discipline - the four stages of working a defect: discover (reproduce, narrow, trace to origin), verify (control the symptom in both directions before any fix), fix (choose the repair's altitude; is this one bug or one instance of a class), document (what the diff can't say). Modules for intermittent/flaky bugs and for when the validator, sanitizer, or harness reporting the bug is itself the bug. |
 | `swe/cicd-pipeline` | Platform-agnostic CI/CD deployment pipeline design and review - stage flow, approval and metric gates, choosing a rollout strategy (rolling/blue-green/canary/feature-flag), safe rollback with backward-compatible migrations, health checks that don't lie, and build-once-promote-the-same-artifact. Applies to any runner and any target; ends with a design-review checklist. |
@@ -46,6 +47,8 @@ Skills usable via the `Skill` tool or a `/slash-command`, one plugin per skill, 
 > `swe/safe-refactor` is recommended to be used together with `swe/code-smell-audit` (to find what to change) and `swe/testing-discipline` (for the tests the safety loop leans on), but it works standalone and requires neither.
 
 > `swe/debugging-discipline` works a defect that already exists; `swe/code-smell-audit` finds the ones that haven't happened yet. They meet at the fix - a verified cause is often an audit pattern that fired. It hands off to `swe/testing-discipline` for the reproduction test and `swe/safe-refactor` when the fix needs structural work first, but requires none of them.
+
+> `swe/architecture-discipline` decides the structure around the code; `swe/code-smell-audit` finds problems inside it, and `swe/safe-refactor` moves code to a new boundary safely. For a GraphQL frontend, `swe/gql-frontend-arch` is the more specific guide. It requires none of them.
 
 > `swe/docs-prose-compaction` and `writing/ai-tell-audit` split by *what's wrong with the sentence*: compaction cuts prose carrying nothing new; the tell audit fixes prose that carries its information but reads as machine-written. Reach for compaction when a doc is bloated, the tell audit when it sounds wrong.
 
