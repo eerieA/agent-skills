@@ -6,7 +6,8 @@ description: >
   order-dependent behavior, duplicated sources of truth, timing band-aids over
   race conditions, fire-and-forget async calls, deferred work that outlives its
   target, unserialized async read-modify-write, identity keys that collide or
-  change between loads, one bad item failing a whole batch, and other reliability anti-patterns. Produces a prioritized findings table, then
+  change between loads, one bad item failing a whole batch,
+  success reported before a write is final, and other reliability anti-patterns. Produces a prioritized findings table, then
   fixes what the user approves. Invoke with /code-smell-audit.
 ---
 
@@ -621,6 +622,45 @@ with its name and reason. Show the failures to whoever can act on them. Keep "un
 apart from "gone" in every later step, so only an item confirmed missing counts as deleted.
 Still fail the whole operation when its source can't be read, such as the folder itself:
 an empty result there would look like real data.
+
+---
+
+### 17. Success reported before the write is final (High)
+
+A write goes through several steps (accepted, buffered, committed), and the code reports
+success after an early one. If a later step fails, the user has already been told the data
+is saved, and nothing raises an error. Unlike #7, the code does await something and handle
+its errors. It awaits the wrong event.
+
+```ts
+// Resolves when the request succeeds. The transaction can still abort after that, for
+// example when the disk is full, and the write is undone.
+const t = db.transaction('notes', 'readwrite')
+const req = t.objectStore('notes').put(note)
+await new Promise((resolve, reject) => {
+  req.onsuccess = resolve
+  req.onerror = () => reject(req.error)
+})
+```
+
+Look for:
+- IndexedDB code that waits for a request's `onsuccess` and never for the transaction's
+  `oncomplete`
+- "Saved" returned or shown inside a database transaction, before the commit
+- An ignored error from closing or flushing a file that was written to, such as Go's
+  `defer f.Close()`, or a stream treated as done after `write()` instead of `finish`
+- A message counted as sent once it is in a local buffer, before the broker confirms it
+- Two functions on the same store that wait for different events. One of them is often wrong
+
+**Fix pattern:** find the step after which the system promises to keep the write, and report
+success only then: the transaction's `oncomplete`, the commit, a checked `close()`, the
+broker's acknowledgement. Pass a failure at that step to the caller. If waiting is too slow,
+say "saving" instead of "saved". Forcing data to the physical disk (`fsync`) is a further
+step, needed only where losing the last writes in a power cut matters.
+
+To test it, make the write fail after the early step has succeeded, for example by aborting
+the transaction in the request's success handler. A test that fails the request itself
+passes with the bug in place.
 
 ---
 
