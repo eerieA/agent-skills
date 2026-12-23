@@ -6,7 +6,7 @@ description: >
   order-dependent behavior, duplicated sources of truth, timing band-aids over
   race conditions, fire-and-forget async calls, deferred work that outlives its
   target, unserialized async read-modify-write, identity keys that collide or
-  change between loads, and other reliability anti-patterns. Produces a prioritized findings table, then
+  change between loads, one bad item failing a whole batch, and other reliability anti-patterns. Produces a prioritized findings table, then
   fixes what the user approves. Invoke with /code-smell-audit.
 ---
 
@@ -66,6 +66,21 @@ Tell "absent" apart from "unreadable". A missing file returning an empty default
 correct (first run). A file that exists but fails to parse is not: raise, and never write
 over a file you could not read. Say in the finding that the fallback is persisted, and
 fix it ahead of other High findings.
+
+The fallback can also sit inside a decoder, with no `catch` or default to spot. A lenient
+read swaps what it can't represent for a placeholder and reports success, and the next save
+makes the swap permanent:
+
+```ts
+const text = new TextDecoder().decode(bytes)   // bytes that aren't UTF-8 become U+FFFD
+// ...the user edits one word, and the save writes the U+FFFD characters over the original
+```
+
+Look for the same thing in `errors="replace"` / `errors="ignore"`, `from_utf8_lossy`, file
+helpers that decode leniently by default, and parsers that drop fields they don't know. It
+matters where the result is written back; for display only, it is usually fine. Decode
+strictly (`{ fatal: true }`, `errors="strict"`) and treat a failure as unreadable, or keep
+the original bytes and fields and write those back.
 
 ---
 
@@ -302,14 +317,14 @@ table from the enum (codegen/build step), read the key from the single constant,
 startup assertion that the copies agree, so drift fails loudly instead of silently. Don't
 add a heavy abstraction for a single pair — a check that they match may be enough.
 
-#### Across a boundary, where nothing can check
+#### Across a boundary, where the compiler can't check
 
 The examples above live in one language, so at least a compile-time or startup assertion can
 catch drift. The harder case is when the two copies sit on opposite sides of a boundary that
 shares no symbols — CPU and GPU, client and server, app code and DB schema, host and wasm,
-migration and ORM model. Neither side can see the other's declarations, so there is no
-assertion to add: the *only* mechanisms are a shared header included by both, or a generated
-file with one authoring source. Treat a hand-written literal that must match a value on the
+migration and ORM model. Neither side can see the other's declarations, so agreement has to
+come from a shared header included by both, a generated file with one authoring source, or a
+test that reads both sides (below). Treat a hand-written literal that must match a value on the
 other side of such a boundary as higher severity than an in-language duplicate — the usual
 safety net is unavailable, and the failure is silently reading the wrong slot rather than
 erroring.
@@ -338,6 +353,19 @@ shared header, or a generated binding table — and index with the name on both 
 neither side can include a shared file, generate both from one source. If the count or
 layout is what must agree, assert it where the boundary is crossed (a startup check that the
 binding table length matches) so drift fails loudly on the first run rather than silently.
+
+For one or two values, a test is usually enough and much cheaper than code generation: read
+the other side's source or config as text, extract the value, and compare it with the value
+on this side.
+
+```ts
+const rust = readFileSync('src-tauri/src/paths.rs', 'utf8')
+const theirs = rust.match(/const CACHE_DIR: &str = "(.*)";/)?.[1]
+expect(theirs).toBe(CACHE_DIR)   // also fails if the constant was moved or renamed
+```
+
+The test must fail when it can't find the value, or a rename turns it into a check of
+nothing. Change one side to see it fail before trusting it.
 
 **Before collapsing the copies, diff them — the drift may have already happened.** This
 smell is *reported* as "these should agree", but by the time it is found they often already
@@ -558,6 +586,41 @@ pick a free name on create (`Untitled 2`), refuse a rename that collides, or key
 on something unique. For stability, persist a generated id, or derive the key from
 something that does not change between loads. Compare keys under the same case and
 normalization rules as the storage that holds them.
+
+---
+
+### 16. One bad item fails the whole batch (High)
+
+A loop or a `Promise.all` handles many independent items from outside the program (files,
+rows, messages, API results), and an error on any one rejects them all. One locked file and
+nothing opens. The caller sees an error about a single item, or a generic one that doesn't
+say which.
+
+```ts
+// One unreadable file, and the user can't open any of their documents
+const docs = await Promise.all(paths.map(async (p) => parse(await readTextFile(p))))
+```
+
+The quick repair is as bad. `catch { continue }` lets the rest load, but the item vanishes
+without a word, and later code can take "couldn't read it" for "it was deleted": a sync
+removes its remote copy, or a cleanup drops its metadata.
+
+Look for:
+- `Promise.all`, or a loop with no error handling per item, over data the program doesn't
+  control
+- A `catch` in such a loop that skips the item without recording it (see #7)
+- A comparison of the previous list with the latest scan that treats every missing item as
+  deleted, when the scan can also leave out what it failed to read
+- Startup or import code, where one bad item locks the user out of everything else
+
+It is not a smell when the items only make sense together, such as the steps of a
+transaction or the parts of one document. There, failing as a whole is correct.
+
+**Fix pattern:** catch errors per item and return both lists: what loaded, and what failed
+with its name and reason. Show the failures to whoever can act on them. Keep "unreadable"
+apart from "gone" in every later step, so only an item confirmed missing counts as deleted.
+Still fail the whole operation when its source can't be read, such as the folder itself:
+an empty result there would look like real data.
 
 ---
 
